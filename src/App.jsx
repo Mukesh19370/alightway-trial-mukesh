@@ -6,9 +6,6 @@ import Gallery from "./components/Gallery";
 import FAQ from "./components/FAQ";
 import EnquiryForm from "./components/EnquiryForm";
 import Footer from "./components/Footer";
-
-
-
 import "./App.css";
 
 
