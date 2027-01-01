@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaCheckCircle } from "react-icons/fa";
 import getUTMParams from "../utils/utmTracking";
+import { logFormSubmission, visitId } from "../utils/visitLogger";
 
 function EnquiryForm() {
   const [formData, setFormData] = useState({
@@ -11,9 +12,7 @@ function EnquiryForm() {
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-
   const [utmData] = useState(getUTMParams);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Handle Input Change
@@ -33,6 +32,8 @@ function EnquiryForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (isSubmitting) return;
+
     setError("");
     setMessage("");
 
@@ -50,16 +51,18 @@ function EnquiryForm() {
       return;
     }
 
-    // Combine Form Data and UTM Parameters
+    // Combine Form Data, UTM Parameters and Visit ID
     const enquiryData = {
       "form-name": "enquiry",
       ...formData,
       ...utmData,
+      visit_id: visitId,
     };
 
+    // Local Development Testing
     if (import.meta.env.DEV) {
       setMessage(
-        "Validation successful. Deploy to Netlify to test submission.",
+        "Validation successful. Deploy to Netlify to test submission."
       );
       return;
     }
@@ -79,14 +82,19 @@ function EnquiryForm() {
         throw new Error("Submission failed");
       }
 
+      // Log Successful Form Submission in Google Sheet
+      logFormSubmission();
+
       setMessage("Enquiry submitted successfully!");
 
+      // Reset Form
       setFormData({
         name: "",
         phone: "",
         budget: "",
       });
-    } catch (error) {
+
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -169,13 +177,21 @@ function EnquiryForm() {
             >
               <option value="">Select your budget</option>
 
-              <option value="Below 25 Lakhs">Below ₹25 Lakhs</option>
+              <option value="Below 25 Lakhs">
+                Below ₹25 Lakhs
+              </option>
 
-              <option value="25-35 Lakhs">₹25 - ₹35 Lakhs</option>
+              <option value="25-35 Lakhs">
+                ₹25 - ₹35 Lakhs
+              </option>
 
-              <option value="35-50 Lakhs">₹35 - ₹50 Lakhs</option>
+              <option value="35-50 Lakhs">
+                ₹35 - ₹50 Lakhs
+              </option>
 
-              <option value="Above 50 Lakhs">Above ₹50 Lakhs</option>
+              <option value="Above 50 Lakhs">
+                Above ₹50 Lakhs
+              </option>
             </select>
           </div>
 
@@ -191,7 +207,11 @@ function EnquiryForm() {
             </p>
           )}
 
-          <button type="submit" className="submit-btn" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="submit-btn"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Submitting..." : "Submit Enquiry"}
           </button>
         </form>
